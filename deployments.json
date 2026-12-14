@@ -1,0 +1,10 @@
+{
+  "network": "studionet",
+  "deployments": [
+    {
+      "name": "ExecutionBond",
+      "address": "0xd3B10010Dbc0fc460B11D3433F7D9EB6cC3cd488",
+      "source": "contracts/execution_bond.py"
+    }
+  ]
+}

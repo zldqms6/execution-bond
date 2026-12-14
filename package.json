@@ -1,0 +1,10 @@
+{
+  "name": "execution-bond",
+  "version": "1.0.0",
+  "description": "A GenLayer bond that a passed Snapshot vote's token transfer is actually made",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "genlayer-js": "^2.2.0"
+  }
+}
