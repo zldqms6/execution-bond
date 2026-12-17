@@ -4,7 +4,20 @@ A Snapshot vote passes: "transfer 500,000 USDC from the treasury to X". Nothing 
 
 Code settles everything that is a fact: the final Snapshot result, whether quorum was met, which transfers exist, their amounts and block times, whether the blocks are finalized. A model is asked one narrow question, once, when the bond is posted: if this choice wins, does the proposal *require* this transfer, or does it only allow it, make it depend on something else, or describe a balance that already exists? Settling never asks a model.
 
-**Contract (Studionet):** [`0xd3B10010Dbc0fc460B11D3433F7D9EB6cC3cd488`](https://explorer-studio.genlayer.com/address/0xd3B10010Dbc0fc460B11D3433F7D9EB6cC3cd488) · source sha256 `262023d1d8f916b345392af58f6c40dbfa0eb7795a012a33a1ead956b8189c39`, checked against the deployed code with [glcheck](https://github.com/zldqms6/glcheck) (`deployments.json`, re-checked daily by `.github/workflows/glcheck.yml`).
+**Contract (Studionet):** [`0x255D67deAe04d03Eac3ce487e0Cef559FBAd6EaB`](https://explorer-studio.genlayer.com/address/0x255D67deAe04d03Eac3ce487e0Cef559FBAd6EaB) · source sha256 `c4e168111dcf9e1956e2aa0266d5916bbf81beb533175ca6f82f6d6433b3e2f6`, checked against the deployed code with [glcheck](https://github.com/zldqms6/glcheck) (`deployments.json`, re-checked daily by `.github/workflows/glcheck.yml`).
+
+## Fix after review (17 December 2026)
+
+The first version (`0xd3B10010…cd488`) was rejected for a real hole: it read `symbol()` and `decimals()` of whatever token the poster named and checked the quote against them, but never checked that the token was the one the proposal meant. CIP-78 writes the USDC contract `0xA0b8…eB48`; a poster could bond a different ERC-20 that also calls itself USDC with 6 decimals, the quote and amount would match, and a transfer of that look-alike would mark the bond kept even though no real USDC moved.
+
+Now code decides which token the proposal means before anything else is asked, from the proposal text alone, so every validator decides it for itself:
+
+- **The proposal writes contract addresses** (other than the payer and the recipient): the bonded token's address must be one of them. CIP-78 writes both the USDC and the COW contract, so those two legs arm; a look-alike is refused with `the proposal writes contract addresses (…) but not 0x…`.
+- **The proposal writes no address besides the payer and recipient** and names the token only by symbol (CIP-91: "2,612,500 USDC"): the token must be the canonical Ethereum contract for that symbol, from a fixed list of twelve (USDC, USDT, DAI, WETH, WBTC, COW, GNO, UNI, AAVE, LDO, ENS, SAFE; each checked with `symbol()` on mainnet). Anything else is refused.
+
+Which rule applied is stored with the arming result as `token_basis` (`written` or `canonical`), and validators compare it. A bond on the wrong token can't arm, so there is nothing for a transfer of it to keep. In the live run below, CIP-78's legs armed as `written`, CIP-91 as `canonical`, and the Arbitrum post is now refused by this rule before the model is asked. Five tests cover this (the review's exact case, the symbol-only case, the reverse case where a proposal pins a different contract and even canonical USDC is refused, the recorded basis, and a validator that refuses a leader whose proposal text no longer names the token).
+
+A second change came out of re-running the live demo on the fixed contract: the Safe Transaction Service now answers 429 when the leader and the validators ask at the same moment, and on 17 December 13 of 14 settle attempts were voted down that way (a validator that can't read an indexer votes no, as designed). The Safe request is now retried up to six times; an answer other than 200 or 404 after that is still `[TRANSIENT]`, never "broken". One test covers it. The settle logic itself did not change.
 
 ## Why I built this
 
@@ -29,6 +42,9 @@ post(proposal_id, choice, token, payer, recipient, amount, deadline, beneficiary
   ├─ code: the quote is in the proposal (whitespace, quotes, `code` and **bold** marks ignored)
   ├─ code: the recipient's address is written in the proposal
   ├─ RPC:  decimals() and symbol() of the token
+  ├─ code: the token is the one the proposal means: its address is written in the proposal,
+  │        or the proposal writes no other contract address and it is the canonical
+  │        Ethereum contract for its symbol (fixed list). A same-symbol look-alike is refused
   ├─ code: the quote names that symbol and states exactly that amount
   │        (500,000 / 2,612,500 / 240'000 / 1.5 M / 50k are all read)
   ├─ model: "if <choice> wins, does the proposal REQUIRE this transfer?"  yes / no + one quoted sentence
@@ -57,6 +73,7 @@ settle(id)                                           anyone, any time
 | | decided by |
 |---|---|
 | the quote, amount, symbol and recipient are really in the proposal | code |
+| the bonded token is the contract the proposal means, not a look-alike with the same symbol | code, from the proposal text |
 | the transfer is an obligation of the bonded choice, not a permission, condition or balance | model, each validator asking its own; only the yes/no is compared, and the leader's supporting sentence must be in the proposal |
 | who won, quorum | code, from Snapshot's final scores |
 | which transfers happened, how much, when | code, from receipts and headers read over RPC |
@@ -66,25 +83,27 @@ When settling, every validator runs the whole settlement itself and agrees only 
 
 ## Live run on Studionet
 
-`node scripts/live_demo.mjs 0xd3B10010Dbc0fc460B11D3433F7D9EB6cC3cd488`, 14 December 2026, real Snapshot votes and real Ethereum transfers. **The bonds are made up**: nobody at CoW DAO posted them, and nothing here says CoW DAO did anything wrong. The 7-day row is a deadline I chose to show what a stricter promise would have meant for the same transfer. Every bond is 1 GEN; the beneficiary is a demo key.
+`node scripts/live_demo.mjs 0x255D67deAe04d03Eac3ce487e0Cef559FBAd6EaB`, 17 December 2026, on the fixed contract, real Snapshot votes and real Ethereum transfers. **The bonds are made up**: nobody at CoW DAO posted them, and nothing here says CoW DAO did anything wrong. The 7-day row is a deadline I chose to show what a stricter promise would have meant for the same transfer. Every bond is 1 GEN; the beneficiary is a demo key.
 
-| # | bond | call | result | decided by | votes |
-|---|---|---|---|---|---|
-| 0 | CIP-78, "For", 500,000 USDC from the Sprinter bond Safe, deadline vote end + 30 days | `post` | armed. Model: *"The proposal explicitly states that the bonding pool is dissolved and instructs the specific transfer of 500,000 USDC."* | code + model | 3 agree |
-| 0 | | `settle` | **kept**: log 885 of `0x2b2730d4…accd2`, block 24,126,873, 30 Dec 2025 17:14 UTC, 500,000 USDC (both indexers answered). Bond back to the poster | code | 3 agree |
-| 1 | the same transfer, deadline vote end + 7 days | `post` | armed | code + model | 3 agree |
-| 1 | | `settle` | **broken**: nothing proven inside the window (the payout came on day 11). Bond to the beneficiary | code | 3 agree |
-| 2 | CIP-78, 1.5 M COW to the second address, 30 days | `post` | armed (`1.5 M` read as 1,500,000 against `decimals() = 18`) | code + model | 3 agree |
-| 2 | | `settle` | **kept**: log 884 of the same transaction, 1,500,000 COW | code | 3 agree |
-| 3 | CIP-91, 2,612,500 USDC from the CoW DAO treasury to the foundation wallet, deadline 31 Jan 2027 | `post` | armed, `payer_in_text: false` (the proposal names the treasury in words). Model: *"The execution section instructs the treasury signers to transfer 2,612,500 USDC to the stated Foundation address each quarter…"* | code + model | 3 agree |
-| 3 | | `settle` | refused: `[EXPECTED] the transfer is not complete and the deadline has not passed` (the last payment to that wallet was 3,150,000 USDC on 6 Oct 2026, before this vote) | code | 3 agree |
-| – | CIP-78 with choice 2, "Against" | `post` | refused: `[EXPECTED] the proposal does not require this transfer if "Against" wins` | model | 3 agree |
-| – | Arbitrum "Consolidate Idle USDC", *"The ARDC V2 currently holds [1,503,604.08 USDC]"* to the address linked there | `post` | refused: `[EXPECTED] the proposal does not require this transfer if "For" wins`. Quote, amount, symbol and address all passed the code checks | model | 3 agree |
-| – | CIP-78 quote, amount 50,000 USDC | `post` | refused: `[EXPECTED] the quote does not state 50,000 USDC` | code | 3 agree |
+| # | bond | call | result | decided by |
+|---|---|---|---|---|
+| 0 | CIP-78, "For", 500,000 USDC from the Sprinter bond Safe, deadline vote end + 30 days | `post` | armed, `token_basis: written` (the proposal writes the USDC contract). Model: *"The proposal explicitly requires the specified Ethereum transfer without any further condition."* | code + model |
+| 0 | | `settle` | **kept**: log 885 of `0x2b2730d4…accd2`, block 24,126,873, 30 Dec 2025 17:14 UTC, 500,000 USDC (both indexers answered). Bond back to the poster | code |
+| 1 | the same transfer, deadline vote end + 7 days | `post` | armed, `written` | code + model |
+| 1 | | `settle` | **broken**: nothing proven inside the window (the payout came on day 11). Bond to the beneficiary | code |
+| 2 | CIP-78, 1.5 M COW to the second address, 30 days | `post` | armed, `written` (`1.5 M` read as 1,500,000 against `decimals() = 18`) | code + model |
+| 2 | | `settle` | **kept**: log 884 of the same transaction, 1,500,000 COW | code |
+| 3 | CIP-91, 2,612,500 USDC from the CoW DAO treasury to the foundation wallet, deadline 31 Jan 2027 | `post` | armed, `token_basis: canonical` (the proposal writes no token address; this is Ethereum USDC), `payer_in_text: false` | code + model |
+| 3 | | `settle` | refused: `[EXPECTED] the transfer is not complete and the deadline has not passed` | code |
+| – | CIP-78 with choice 2, "Against" | `post` | refused: `[EXPECTED] the proposal does not require this transfer if "Against" wins` | model |
+| – | Arbitrum "Consolidate Idle USDC", *"The ARDC V2 currently holds [1,503,604.08 USDC]"* | `post` | refused: `[EXPECTED] the proposal writes contract addresses (0x073a…, 0x1a51…, 0xd8e3…) but not 0xa0b8…eb48; bond the token the proposal names`. On the first version the model refused this one; now code does, before the model is asked | code |
+| – | CIP-78 quote, amount 50,000 USDC | `post` | refused: `[EXPECTED] the quote does not state 50,000 USDC` | code |
 
-Transactions: bond 0 `0xa5ffc145…` / `0x78b4bc4e…`; bond 1 `0x2a2c584a…` / `0x7fc96c6f…`; bond 2 `0x5a549fe5…` / `0xfc87d9fd…`; bond 3 `0xd8f4f0c6…` / `0xd7a91b7f…`; refused `0x33263239…`, `0xf10e1fc2…`, `0x67a767a3…`. All 11 went through on the first attempt; full hashes, votes and messages are in `demo_result.json`. Studionet rotates validators, so each row shows three that voted and two idle.
+Transactions: bond 0 `0x01bb44f4…` / `0xb962fe5e…`; bond 1 `0x5d7ab044…` / `0x3f7e4133…`; bond 2 `0x70900a01…` / `0x0d712a06…`; bond 3 `0x54547842…` / `0x164e3ec8…`; refused `0xc2513a0b…`, `0x64ee49e7…`, `0x3cc13240…`. All 11 were accepted on the first attempt; full hashes, votes and messages are in `demo_result.json`. Studionet rotates validators, and in several settles one or two validators voted no (each re-reads the indexers itself and votes no if it can't), with the majority agreeing.
 
-Rows 0 and 1 are the contract in two lines: one real transaction, one bond kept and one broken, decided by a block timestamp read over RPC. The model was asked six times (every `post` that got past the code checks) and never during `settle`.
+Rows 0 and 1 are the contract in two lines: one real transaction, one bond kept and one broken, decided by a block timestamp read over RPC. The model was asked five times (every `post` that got past the code checks) and never during `settle`.
+
+The first version's run (14 December, `0xd3B10010…cd488`) gave the same outcomes for these bonds; it is superseded by the fix above.
 
 ## API
 
@@ -104,17 +123,19 @@ py -3.12 -m venv .venv && .venv/Scripts/pip install -r requirements-test.txt
 .venv/Scripts/python -X utf8 -m pytest -q tests
 ```
 
-26 tests in gltest direct mode, no network. The Snapshot proposals, Routescan and Safe pages and JSON-RPC results are real answers saved on 14 December 2026 with `scripts/capture_fixture.py`. A few cases change one field of a real answer and say so in their docstring (a lost vote, a missed quorum, a failed receipt, a log paying someone else). They cover:
+32 tests in gltest direct mode, no network. The Snapshot proposals, Routescan and Safe pages and JSON-RPC results are real answers saved on 14 December 2026 with `scripts/capture_fixture.py`. A few cases change one field of a real answer and say so in their docstring (a lost vote, a missed quorum, a failed receipt, a log paying someone else). They cover:
 
 - posting: the CIP-78 USDC and COW legs, CIP-91 with a payer that is not written in the text; quotes that are not in the proposal, an amount the quote does not state, the wrong token, a recipient that is not in the text, deadlines outside the window, a choice that does not exist, an unknown proposal, a non-default quorum rule, bad arguments
-- the model: refusing a transfer tied to "Against", refusing a balance written next to an address (every code check passes there), a supporting sentence that is not in the proposal, a validator whose model says no, a leader that misreports the token's decimals
-- settling: kept with the real payout (log 885 for USDC, 884 for COW in the same transaction), broken with a 7-day deadline, broken one hour before the payout and kept at the payout's exact second, not settled while CIP-91's deadline is open, a transfer in an unfinalized block, one indexer missing the transfer, a failed receipt, a log to someone else, void on a lost vote and on a missed quorum, a vote that is not closed or not final, false leaders (a late transfer passed off as on time, a void claimed for a passed vote), a validator whose indexer fails
+- the token: a look-alike with the same symbol, decimals, quote and amount refused on CIP-78 (and `settle` has no bond to keep), a look-alike refused on CIP-91 where only the symbol is written, canonical USDC refused when a proposal pins a different contract, `token_basis` recorded and checked by validators, a validator that refuses a leader's arming when its own proposal text does not name the token, the Arbitrum balance refused because that proposal writes other contracts and not Ethereum USDC
+- the model: refusing a transfer tied to "Against", a supporting sentence that is not in the proposal, a validator whose model says no, a leader that misreports the token's decimals
+- settling: kept with the real payout (log 885 for USDC, 884 for COW in the same transaction), broken with a 7-day deadline, broken one hour before the payout and kept at the payout's exact second, not settled while CIP-91's deadline is open, a transfer in an unfinalized block, one indexer missing the transfer, a failed receipt, a log to someone else, void on a lost vote and on a missed quorum, a vote that is not closed or not final, false leaders (a late transfer passed off as on time, a void claimed for a passed vote), a validator whose indexer fails, a Safe service that keeps answering 429 (refused as `[TRANSIENT]`, the bond stays armed)
 
 Three of the tests were checked against broken versions of the contract: without the block-time check, without the second indexer, and with a validator that accepts anything, the matching test fails.
 
 ## Limits
 
 - **Ethereum mainnet ERC-20 only.** No native ETH (CIP-70's 50 ETH can't be bonded), no L2s, no tokens with unusual `symbol()` encodings.
+- **The token must be identifiable from the text.** If a proposal names its token only by symbol but also writes other contract addresses (a module, a vesting contract), the bond is refused: code can't tell which address is the token without guessing. Tokens named only by symbol must be on the twelve-token canonical list.
 - **Snapshot basic and single-choice votes with the default quorum.** Weighted, approval and ranked votes have no single winning choice here.
 - **Only the payer the poster names counts.** The proposal often names a treasury in words ("the CoW DAO managed treasury"); then the payer address is the poster's reading, and `payer_in_text` records that. A transfer from a different wallet does not count.
 - **"Broken" relies on indexers not missing a transfer.** Proof of a transfer is on chain, but proving that none happened would need a full log scan over the window, which public RPCs refuse (ranges over 100 to 10,000 blocks). Two independent indexers are asked and their candidates combined; if both missed a real transfer, the bond would be called broken wrongly. Each indexer page is retried; an indexer that keeps failing fails the settlement as `[TRANSIENT]`, never as broken.
@@ -129,7 +150,7 @@ Three of the tests were checked against broken versions of the contract: without
 
 ```
 contracts/execution_bond.py     the contract
-tests/test_execution_bond.py    26 direct-mode tests
+tests/test_execution_bond.py    32 direct-mode tests
 tests/fixtures/chain.json       real Snapshot, Routescan, Safe and JSON-RPC answers
 scripts/capture_fixture.py      re-captures the fixtures
 scripts/deploy.mjs              deploy with a local key and a fee preset

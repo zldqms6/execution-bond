@@ -1,7 +1,7 @@
 {
-  "contract": "0xd3B10010Dbc0fc460B11D3433F7D9EB6cC3cd488",
+  "contract": "0x255D67deAe04d03Eac3ce487e0Cef559FBAd6EaB",
   "network": "studionet",
-  "created": 1797211370,
+  "created": 1797483811,
   "beneficiary": "0xcB6d9Cf33f6a01D91cf29890080fB7cc725f2325",
   "bonds": [
     {
@@ -18,60 +18,60 @@
       ],
       "id": 0,
       "post": {
-        "hash": "0xa5ffc1458b043d1b6da2046e4044a122cf47a2de4ac3e8f774a86cdda39d4df1",
+        "hash": "0x01bb44f4af37f456cccb4a175200fc3c59a69890aef21c436a30506994917610",
         "status": "ACCEPTED",
         "exec": "SUCCESS",
         "error": null,
         "votes": [
           "AGREE",
           "IDLE",
-          "AGREE",
           "IDLE",
+          "AGREE",
           "AGREE"
         ],
-        "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":0\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"transfer\\\":\\\"500,000 USDC\\\"\\\"why\\\":\\\"The proposal explicitly states that the bonding pool is dissolved and instructs the specific transfer of 500,000 USDC.\\\"}\"}",
+        "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":0\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"token_basis\\\":\\\"written\\\"\\\"transfer\\\":\\\"500,000 USDC\\\"\\\"why\\\":\\\"The proposal explicitly requires the specified Ethereum transfer without any further condition.\\\"}\"}",
         "attempts": [
           {
-            "hash": "0xa5ffc1458b043d1b6da2046e4044a122cf47a2de4ac3e8f774a86cdda39d4df1",
+            "hash": "0x01bb44f4af37f456cccb4a175200fc3c59a69890aef21c436a30506994917610",
             "status": "ACCEPTED",
             "exec": "SUCCESS",
             "error": null,
             "votes": [
               "AGREE",
               "IDLE",
-              "AGREE",
               "IDLE",
+              "AGREE",
               "AGREE"
             ],
-            "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":0\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"transfer\\\":\\\"500,000 USDC\\\"\\\"why\\\":\\\"The proposal explicitly states that the bonding pool is dissolved and instructs the specific transfer of 500,000 USDC.\\\"}\"}"
+            "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":0\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"token_basis\\\":\\\"written\\\"\\\"transfer\\\":\\\"500,000 USDC\\\"\\\"why\\\":\\\"The proposal explicitly requires the specified Ethereum transfer without any further condition.\\\"}\"}"
           }
         ]
       },
       "settle": {
-        "hash": "0x78b4bc4e9a0c7fd3cd9d5d5bdfb44d5c37eab39c2bb0a5139225d193118a4ba3",
+        "hash": "0xb962fe5ed078f0b5e5593991b47cf4a63b3bb14079f049aff7109d8b829a03b6",
         "status": "ACCEPTED",
         "exec": "SUCCESS",
         "error": null,
         "votes": [
           "AGREE",
           "AGREE",
-          "IDLE",
           "AGREE",
-          "IDLE"
+          "DISAGREE",
+          "DISAGREE"
         ],
         "message": "{\"readable\":\"{\\\"id\\\":0\\\"outcome\\\":\\\"kept\\\"\\\"owed\\\":\\\"500,000\\\"\\\"paid\\\":1000000000000000000\\\"paid_to\\\":\\\"0x1dd6A43C0ef1249b6048fC27bcD3EF183C2a4D22\\\"\\\"proven\\\":\\\"500,000\\\"\\\"quorum_met\\\":true\\\"transfers\\\":[\\\"0x2b2730d42b7a05069676f7b3a9c2ffe15a3912cbe25f290aec36e5a7566accd2\\\",]\\\"winner\\\":1}\"}",
         "attempts": [
           {
-            "hash": "0x78b4bc4e9a0c7fd3cd9d5d5bdfb44d5c37eab39c2bb0a5139225d193118a4ba3",
+            "hash": "0xb962fe5ed078f0b5e5593991b47cf4a63b3bb14079f049aff7109d8b829a03b6",
             "status": "ACCEPTED",
             "exec": "SUCCESS",
             "error": null,
             "votes": [
               "AGREE",
               "AGREE",
-              "IDLE",
               "AGREE",
-              "IDLE"
+              "DISAGREE",
+              "DISAGREE"
             ],
             "message": "{\"readable\":\"{\\\"id\\\":0\\\"outcome\\\":\\\"kept\\\"\\\"owed\\\":\\\"500,000\\\"\\\"paid\\\":1000000000000000000\\\"paid_to\\\":\\\"0x1dd6A43C0ef1249b6048fC27bcD3EF183C2a4D22\\\"\\\"proven\\\":\\\"500,000\\\"\\\"quorum_met\\\":true\\\"transfers\\\":[\\\"0x2b2730d42b7a05069676f7b3a9c2ffe15a3912cbe25f290aec36e5a7566accd2\\\",]\\\"winner\\\":1}\"}"
           }
@@ -133,59 +133,59 @@
       ],
       "id": 1,
       "post": {
-        "hash": "0x2a2c584af910c8d9030feae4bdcb3845dc94693337d39155e8662237987a996b",
+        "hash": "0x5d7ab0441bd329f2ba308527b114ce7d27ba9c5935f989a84c21d216802556a9",
         "status": "ACCEPTED",
         "exec": "SUCCESS",
         "error": null,
         "votes": [
-          "AGREE",
+          "DISAGREE",
           "AGREE",
           "IDLE",
           "AGREE",
-          "IDLE"
+          "AGREE"
         ],
-        "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":1\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"transfer\\\":\\\"500,000 USDC\\\"\\\"why\\\":\\\"The proposal explicitly states that the bonding pool is to be dissolved and the funds returned via this specific transfer.\\\"}\"}",
+        "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":1\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"token_basis\\\":\\\"written\\\"\\\"transfer\\\":\\\"500,000 USDC\\\"\\\"why\\\":\\\"The proposal explicitly commands the transfer.\\\"}\"}",
         "attempts": [
           {
-            "hash": "0x2a2c584af910c8d9030feae4bdcb3845dc94693337d39155e8662237987a996b",
+            "hash": "0x5d7ab0441bd329f2ba308527b114ce7d27ba9c5935f989a84c21d216802556a9",
             "status": "ACCEPTED",
             "exec": "SUCCESS",
             "error": null,
             "votes": [
-              "AGREE",
+              "DISAGREE",
               "AGREE",
               "IDLE",
               "AGREE",
-              "IDLE"
+              "AGREE"
             ],
-            "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":1\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"transfer\\\":\\\"500,000 USDC\\\"\\\"why\\\":\\\"The proposal explicitly states that the bonding pool is to be dissolved and the funds returned via this specific transfer.\\\"}\"}"
+            "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":1\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"token_basis\\\":\\\"written\\\"\\\"transfer\\\":\\\"500,000 USDC\\\"\\\"why\\\":\\\"The proposal explicitly commands the transfer.\\\"}\"}"
           }
         ]
       },
       "settle": {
-        "hash": "0x7fc96c6fedf599c926fbbff7e381a76b38f7fdad72319588f48b74e82eef719c",
+        "hash": "0x3f7e41336ae4977780fb6e79ead435a4687728e449025e238f4699c3214afb53",
         "status": "ACCEPTED",
         "exec": "SUCCESS",
         "error": null,
         "votes": [
           "AGREE",
-          "IDLE",
-          "IDLE",
           "AGREE",
+          "DISAGREE",
+          "DISAGREE",
           "AGREE"
         ],
         "message": "{\"readable\":\"{\\\"id\\\":1\\\"outcome\\\":\\\"broken\\\"\\\"owed\\\":\\\"500,000\\\"\\\"paid\\\":1000000000000000000\\\"paid_to\\\":\\\"0xcB6d9Cf33f6a01D91cf29890080fB7cc725f2325\\\"\\\"proven\\\":\\\"0\\\"\\\"quorum_met\\\":true\\\"transfers\\\":[]\\\"winner\\\":1}\"}",
         "attempts": [
           {
-            "hash": "0x7fc96c6fedf599c926fbbff7e381a76b38f7fdad72319588f48b74e82eef719c",
+            "hash": "0x3f7e41336ae4977780fb6e79ead435a4687728e449025e238f4699c3214afb53",
             "status": "ACCEPTED",
             "exec": "SUCCESS",
             "error": null,
             "votes": [
               "AGREE",
-              "IDLE",
-              "IDLE",
               "AGREE",
+              "DISAGREE",
+              "DISAGREE",
               "AGREE"
             ],
             "message": "{\"readable\":\"{\\\"id\\\":1\\\"outcome\\\":\\\"broken\\\"\\\"owed\\\":\\\"500,000\\\"\\\"paid\\\":1000000000000000000\\\"paid_to\\\":\\\"0xcB6d9Cf33f6a01D91cf29890080fB7cc725f2325\\\"\\\"proven\\\":\\\"0\\\"\\\"quorum_met\\\":true\\\"transfers\\\":[]\\\"winner\\\":1}\"}"
@@ -240,59 +240,59 @@
       ],
       "id": 2,
       "post": {
-        "hash": "0x5a549fe5fa04cd1aaa5f20a4446ef03405e21b3375101c99e52ad63fad4d9ad2",
+        "hash": "0x70900a017cd53ee521afc5aabded63e712ebaa1db2c5bda3a802309d346866cf",
         "status": "ACCEPTED",
         "exec": "SUCCESS",
         "error": null,
         "votes": [
-          "IDLE",
+          "AGREE",
           "AGREE",
           "IDLE",
           "AGREE",
-          "AGREE"
+          "IDLE"
         ],
-        "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":2\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"transfer\\\":\\\"1,500,000 COW\\\"\\\"why\\\":\\\"The proposal mandates executing a specified Safe batch on mainnet that includes transferring 1,500,000 COW from the bonding pool safe to 0x39D787...eBdf, with no further approvals needed.\\\"}\"}",
+        "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":2\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"token_basis\\\":\\\"written\\\"\\\"transfer\\\":\\\"1,500,000 COW\\\"\\\"why\\\":\\\"The proposal explicitly mandates returning the funds by transferring 1.5M COW to the specified address if passed.\\\"}\"}",
         "attempts": [
           {
-            "hash": "0x5a549fe5fa04cd1aaa5f20a4446ef03405e21b3375101c99e52ad63fad4d9ad2",
+            "hash": "0x70900a017cd53ee521afc5aabded63e712ebaa1db2c5bda3a802309d346866cf",
             "status": "ACCEPTED",
             "exec": "SUCCESS",
             "error": null,
             "votes": [
-              "IDLE",
+              "AGREE",
               "AGREE",
               "IDLE",
               "AGREE",
-              "AGREE"
+              "IDLE"
             ],
-            "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":2\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"transfer\\\":\\\"1,500,000 COW\\\"\\\"why\\\":\\\"The proposal mandates executing a specified Safe batch on mainnet that includes transferring 1,500,000 COW from the bonding pool safe to 0x39D787...eBdf, with no further approvals needed.\\\"}\"}"
+            "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":2\\\"payer_in_text\\\":true\\\"title\\\":\\\"CIP-78: Dissolve Sprinter Bonding Pool\\\"\\\"token_basis\\\":\\\"written\\\"\\\"transfer\\\":\\\"1,500,000 COW\\\"\\\"why\\\":\\\"The proposal explicitly mandates returning the funds by transferring 1.5M COW to the specified address if passed.\\\"}\"}"
           }
         ]
       },
       "settle": {
-        "hash": "0xfc87d9fd556861c49da732cab682366fba8ca4d8d43f1643c2c95b8c75a09473",
+        "hash": "0x0d712a06e961b9a23a8e45ebdf811ab926b1cf95b9c881420b8aec6b306e5222",
         "status": "ACCEPTED",
         "exec": "SUCCESS",
         "error": null,
         "votes": [
+          "DISAGREE",
           "AGREE",
-          "IDLE",
+          "DISAGREE",
           "AGREE",
-          "IDLE",
           "AGREE"
         ],
         "message": "{\"readable\":\"{\\\"id\\\":2\\\"outcome\\\":\\\"kept\\\"\\\"owed\\\":\\\"1,500,000\\\"\\\"paid\\\":1000000000000000000\\\"paid_to\\\":\\\"0x1dd6A43C0ef1249b6048fC27bcD3EF183C2a4D22\\\"\\\"proven\\\":\\\"1,500,000\\\"\\\"quorum_met\\\":true\\\"transfers\\\":[\\\"0x2b2730d42b7a05069676f7b3a9c2ffe15a3912cbe25f290aec36e5a7566accd2\\\",]\\\"winner\\\":1}\"}",
         "attempts": [
           {
-            "hash": "0xfc87d9fd556861c49da732cab682366fba8ca4d8d43f1643c2c95b8c75a09473",
+            "hash": "0x0d712a06e961b9a23a8e45ebdf811ab926b1cf95b9c881420b8aec6b306e5222",
             "status": "ACCEPTED",
             "exec": "SUCCESS",
             "error": null,
             "votes": [
+              "DISAGREE",
               "AGREE",
-              "IDLE",
+              "DISAGREE",
               "AGREE",
-              "IDLE",
               "AGREE"
             ],
             "message": "{\"readable\":\"{\\\"id\\\":2\\\"outcome\\\":\\\"kept\\\"\\\"owed\\\":\\\"1,500,000\\\"\\\"paid\\\":1000000000000000000\\\"paid_to\\\":\\\"0x1dd6A43C0ef1249b6048fC27bcD3EF183C2a4D22\\\"\\\"proven\\\":\\\"1,500,000\\\"\\\"quorum_met\\\":true\\\"transfers\\\":[\\\"0x2b2730d42b7a05069676f7b3a9c2ffe15a3912cbe25f290aec36e5a7566accd2\\\",]\\\"winner\\\":1}\"}"
@@ -355,60 +355,60 @@
       ],
       "id": 3,
       "post": {
-        "hash": "0xd8f4f0c61594379c2896acb13966f547b2d5069d07344d22e11a6736630f726a",
+        "hash": "0x54547842735095045ad6a7d2b20416ac64d5e18d18a1ec58c2b798d183fa84b3",
         "status": "ACCEPTED",
         "exec": "SUCCESS",
         "error": null,
         "votes": [
+          "IDLE",
+          "IDLE",
           "AGREE",
-          "IDLE",
-          "IDLE",
           "AGREE",
           "AGREE"
         ],
-        "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":3\\\"payer_in_text\\\":false\\\"title\\\":\\\"CIP-91: Continued funding for development services - Service Agreement 2027\\\"\\\"transfer\\\":\\\"2,612,500 USDC\\\"\\\"why\\\":\\\"The execution section instructs the treasury signers to transfer 2,612,500 USDC to the stated Foundation address each quarter, and it attaches no condition beyond the total approved budget (4 × 2,612,\\\"}\"}",
+        "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":3\\\"payer_in_text\\\":false\\\"title\\\":\\\"CIP-91: Continued funding for development services - Service Agreement 2027\\\"\\\"token_basis\\\":\\\"canonical\\\"\\\"transfer\\\":\\\"2,612,500 USDC\\\"\\\"why\\\":\\\"Upon approval the treasury signers are instructed to execute quarterly transfers of 2,612,500 USDC to the named CoW Foundation wallet, with no further vote or external event required.\\\"}\"}",
         "attempts": [
           {
-            "hash": "0xd8f4f0c61594379c2896acb13966f547b2d5069d07344d22e11a6736630f726a",
+            "hash": "0x54547842735095045ad6a7d2b20416ac64d5e18d18a1ec58c2b798d183fa84b3",
             "status": "ACCEPTED",
             "exec": "SUCCESS",
             "error": null,
             "votes": [
+              "IDLE",
+              "IDLE",
               "AGREE",
-              "IDLE",
-              "IDLE",
               "AGREE",
               "AGREE"
             ],
-            "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":3\\\"payer_in_text\\\":false\\\"title\\\":\\\"CIP-91: Continued funding for development services - Service Agreement 2027\\\"\\\"transfer\\\":\\\"2,612,500 USDC\\\"\\\"why\\\":\\\"The execution section instructs the treasury signers to transfer 2,612,500 USDC to the stated Foundation address each quarter, and it attaches no condition beyond the total approved budget (4 × 2,612,\\\"}\"}"
+            "message": "{\"readable\":\"{\\\"choice\\\":\\\"For\\\"\\\"id\\\":3\\\"payer_in_text\\\":false\\\"title\\\":\\\"CIP-91: Continued funding for development services - Service Agreement 2027\\\"\\\"token_basis\\\":\\\"canonical\\\"\\\"transfer\\\":\\\"2,612,500 USDC\\\"\\\"why\\\":\\\"Upon approval the treasury signers are instructed to execute quarterly transfers of 2,612,500 USDC to the named CoW Foundation wallet, with no further vote or external event required.\\\"}\"}"
           }
         ]
       },
       "settle": {
-        "hash": "0xd7a91b7f60c091df9977c243bd826bb2dfde9d0d5cba51464ff2068936b69af2",
+        "hash": "0x164e3ec8ffc35ff3ecb20fd973ea1acf368bf72e3d3d0e63d3634248a45b8835",
         "status": "ACCEPTED",
         "exec": "ERROR",
         "error": null,
         "votes": [
           "AGREE",
           "AGREE",
-          "IDLE",
           "AGREE",
-          "IDLE"
+          "DISAGREE",
+          "DISAGREE"
         ],
         "message": "[EXPECTED] the transfer is not complete and the deadline has not passed",
         "attempts": [
           {
-            "hash": "0xd7a91b7f60c091df9977c243bd826bb2dfde9d0d5cba51464ff2068936b69af2",
+            "hash": "0x164e3ec8ffc35ff3ecb20fd973ea1acf368bf72e3d3d0e63d3634248a45b8835",
             "status": "ACCEPTED",
             "exec": "ERROR",
             "error": null,
             "votes": [
               "AGREE",
               "AGREE",
-              "IDLE",
               "AGREE",
-              "IDLE"
+              "DISAGREE",
+              "DISAGREE"
             ],
             "message": "[EXPECTED] the transfer is not complete and the deadline has not passed"
           }
@@ -452,30 +452,30 @@
       ],
       "id": -1,
       "post": {
-        "hash": "0x332632398639a55579db92aa5b67601451b3e8981258c08d168612b471681c39",
+        "hash": "0xc2513a0bf82cdc94ac6204de273e3b98cbfcd74e268e3b5d0e47d0000483f830",
         "status": "ACCEPTED",
         "exec": "ERROR",
         "error": null,
         "votes": [
-          "AGREE",
-          "AGREE",
+          "IDLE",
           "AGREE",
           "IDLE",
-          "IDLE"
+          "AGREE",
+          "AGREE"
         ],
         "message": "[EXPECTED] the proposal does not require this transfer if \"Against\" wins",
         "attempts": [
           {
-            "hash": "0x332632398639a55579db92aa5b67601451b3e8981258c08d168612b471681c39",
+            "hash": "0xc2513a0bf82cdc94ac6204de273e3b98cbfcd74e268e3b5d0e47d0000483f830",
             "status": "ACCEPTED",
             "exec": "ERROR",
             "error": null,
             "votes": [
-              "AGREE",
-              "AGREE",
+              "IDLE",
               "AGREE",
               "IDLE",
-              "IDLE"
+              "AGREE",
+              "AGREE"
             ],
             "message": "[EXPECTED] the proposal does not require this transfer if \"Against\" wins"
           }
@@ -496,32 +496,32 @@
       ],
       "id": -1,
       "post": {
-        "hash": "0xf10e1fc2817038a9bac8209133a4ee97e6f3eaf75dc093ca4fbad679c77b8f78",
+        "hash": "0x64ee49e70b91e904c85574097f41b457a27cabd3cba7f36e1196a9364200e4fa",
         "status": "ACCEPTED",
         "exec": "ERROR",
         "error": null,
         "votes": [
           "AGREE",
           "IDLE",
-          "IDLE",
           "AGREE",
+          "IDLE",
           "AGREE"
         ],
-        "message": "[EXPECTED] the proposal does not require this transfer if \"For\" wins",
+        "message": "[EXPECTED] the proposal writes contract addresses (0x073a8f65ed92da9f9f64db0d69f424aa978e1ccd, 0x1a5184b21a8731e60a98511edee1c917744267c0, 0xd8e35e2450003cd8d50cc804aee4db0a8872b7a9) but not 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48; bond the token the proposal names",
         "attempts": [
           {
-            "hash": "0xf10e1fc2817038a9bac8209133a4ee97e6f3eaf75dc093ca4fbad679c77b8f78",
+            "hash": "0x64ee49e70b91e904c85574097f41b457a27cabd3cba7f36e1196a9364200e4fa",
             "status": "ACCEPTED",
             "exec": "ERROR",
             "error": null,
             "votes": [
               "AGREE",
               "IDLE",
-              "IDLE",
               "AGREE",
+              "IDLE",
               "AGREE"
             ],
-            "message": "[EXPECTED] the proposal does not require this transfer if \"For\" wins"
+            "message": "[EXPECTED] the proposal writes contract addresses (0x073a8f65ed92da9f9f64db0d69f424aa978e1ccd, 0x1a5184b21a8731e60a98511edee1c917744267c0, 0xd8e35e2450003cd8d50cc804aee4db0a8872b7a9) but not 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48; bond the token the proposal names"
           }
         ]
       }
@@ -540,28 +540,28 @@
       ],
       "id": -1,
       "post": {
-        "hash": "0x67a767a3e5553251c500eb6f7858e108406f38877ce264f23dc7179377eb8452",
+        "hash": "0x3cc13240a3df9fced8af46e72c9a99ebd3deca5b46ee1380860c662b9c6c83fe",
         "status": "ACCEPTED",
         "exec": "ERROR",
         "error": null,
         "votes": [
           "AGREE",
-          "AGREE",
           "IDLE",
+          "AGREE",
           "IDLE",
           "AGREE"
         ],
         "message": "[EXPECTED] the quote does not state 50,000 USDC",
         "attempts": [
           {
-            "hash": "0x67a767a3e5553251c500eb6f7858e108406f38877ce264f23dc7179377eb8452",
+            "hash": "0x3cc13240a3df9fced8af46e72c9a99ebd3deca5b46ee1380860c662b9c6c83fe",
             "status": "ACCEPTED",
             "exec": "ERROR",
             "error": null,
             "votes": [
               "AGREE",
-              "AGREE",
               "IDLE",
+              "AGREE",
               "IDLE",
               "AGREE"
             ],
@@ -571,5 +571,5 @@
       }
     }
   ],
-  "finished": 1797211820
+  "finished": 1797484224
 }

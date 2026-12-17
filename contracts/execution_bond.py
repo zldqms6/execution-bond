@@ -13,6 +13,11 @@ vouches for them) put money behind the vote.
            deadline, quotes the sentence of the proposal that asks for it, and locks a
            bond. Code checks that the quote is in the proposal, that it names this amount
            of this token, and that the recipient's address is written in the proposal.
+           Code also checks that the token is the one the proposal means: if the
+           proposal writes any contract address other than the payer and the recipient,
+           the bonded token's address must be one of the addresses it writes; if it writes
+           none, the token must be the canonical Ethereum contract for its symbol (a fixed
+           list). A look-alike ERC-20 with the same symbol is refused before the bond arms.
            A model answers the one question code can't: if this choice wins, does the
            proposal REQUIRE this transfer, or does it only allow it, make it depend on
            something else, or describe something that already happened? Only a required
@@ -54,6 +59,24 @@ TX_RE = re.compile(r"^0x[0-9a-fA-F]{64}$")
 # 500,000 | 2,612,500 | 240'000 | 13,387,478.77 | 1.5 M | 50k
 NUM_RE = re.compile(r"(?<![\w.])(\d{1,3}(?:[,'\u2019]\d{3})+|\d+)(?:\.(\d+))?(?:\s?(k|K|M|m|mn|million|bn|billion)\b)?")
 SUFFIX = {"k": 3, "K": 3, "M": 6, "m": 6, "mn": 6, "million": 6, "bn": 9, "billion": 9}
+
+# Canonical Ethereum mainnet contracts, used only when a proposal names a token by symbol and
+# writes no contract address. Each was checked with symbol() on mainnet on 2026-12-17.
+CANONICAL = {
+    "USDC": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "USDT": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+    "DAI": "0x6b175474e89094c44da98b954eedeac495271d0f",
+    "WETH": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "WBTC": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+    "COW": "0xdef1ca1fb7fbcdc777520aa7f396b4e015f497ab",
+    "GNO": "0x6810e776880c02933d47db1b9fc05908e5386b96",
+    "UNI": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+    "AAVE": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+    "LDO": "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
+    "ENS": "0xc18360217d8f7ab5e7c516566761ea12ce7f9d72",
+    "SAFE": "0x5afe3855358e112b5647b952709e6165e1c1eeee",
+}
+ADDR_IN_TEXT = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]{40}(?![0-9a-fA-F])")
 
 MAX_BODY = 40_000        # characters of proposal shown to the model; longer is refused
 MIN_QUOTE, MAX_QUOTE = 20, 600
@@ -139,6 +162,22 @@ def amounts_in(quote: str) -> list:
 
 def names_amount(quote: str, amount: int, decimals: int) -> bool:
     return any(num * 10 ** decimals == amount * den for num, den in amounts_in(quote))
+
+
+def token_basis(text: str, token: str, symbol: str, payer: str, recipient: str) -> str:
+    """Which ERC-20 the proposal means. Pure code over the proposal text, so every validator
+    decides it for itself. Returns "written" or "canonical", or refuses."""
+    written = {a.lower() for a in ADDR_IN_TEXT.findall(text)}
+    if token in written:
+        return "written"
+    others = sorted(written - {payer, recipient})
+    if others:
+        raise gl.vm.UserError(f"{ERR_EXPECTED} the proposal writes contract addresses ({', '.join(others[:3])}"
+                              f"{', ...' if len(others) > 3 else ''}) but not {token}; bond the token the proposal names")
+    if CANONICAL.get(symbol.upper()) != token:
+        raise gl.vm.UserError(f"{ERR_EXPECTED} the proposal names {symbol} without an address and {token} "
+                              f"is not the canonical Ethereum {symbol} contract")
+    return "canonical"
 
 
 def names_symbol(quote: str, symbol: str) -> bool:
@@ -369,6 +408,7 @@ def arm(pid: str, choice: int, token: str, payer: str, recipient: str, amount: i
     if recipient not in body:
         raise gl.vm.UserError(f"{ERR_EXPECTED} the recipient's address is not written in the proposal")
     t = token_info(token)
+    basis = token_basis(p["title"] + "\n" + p["body"], token, t["symbol"], payer, recipient)
     if not names_symbol(quote, t["symbol"]):
         raise gl.vm.UserError(f"{ERR_EXPECTED} the quote does not name {t['symbol']}")
     if not names_amount(quote, amount, t["decimals"]):
@@ -380,14 +420,14 @@ def arm(pid: str, choice: int, token: str, payer: str, recipient: str, amount: i
     if not reading["required"]:
         raise gl.vm.UserError(f"{ERR_EXPECTED} the proposal does not require this transfer if \"{label}\" wins")
     return {"proposal": p["id"], "space": p["space"], "title": p["title"], "end": p["end"],
-            "choice_label": label, "symbol": t["symbol"], "decimals": t["decimals"],
+            "choice_label": label, "symbol": t["symbol"], "decimals": t["decimals"], "token_basis": basis,
             "payer_in_text": payer in body, "why": reading["why"], "support": reading["quote"]}
 
 
 def same_arming(leader, mine: dict) -> bool:
     try:
         a = dict(leader)
-        for k in ("proposal", "space", "title", "end", "choice_label", "symbol", "decimals", "payer_in_text"):
+        for k in ("proposal", "space", "title", "end", "choice_label", "symbol", "decimals", "token_basis", "payer_in_text"):
             if a.get(k) != mine[k]:
                 return False
         return True
@@ -468,15 +508,33 @@ def safe_url(payer: str, token: str, recipient: str, offset: int) -> str:
             f"&erc20=true&to={checksum(recipient)}&token_address={checksum(token)}")
 
 
+SAFE_TRIES = 6
+
+
+def _get_safe(url: str, agent: str):
+    """The Safe Transaction Service answers 429 when the leader and validators ask at the same moment
+    (seen on Studionet in December 2026: four of five settles were voted down this way). A few
+    immediate retries spread the requests out; 200 and 404 are answers, anything else is retried."""
+    last = "no answer"
+    for _ in range(SAFE_TRIES):
+        try:
+            resp = _get(url, agent, "Safe Transaction Service")
+        except gl.vm.UserError as e:
+            last = getattr(e, "message", str(e)).rsplit("answered ", 1)[-1][-60:]
+            continue
+        if resp.status in (200, 404):
+            return resp
+        last = f"HTTP {resp.status}"
+    raise gl.vm.UserError(f"{ERR_TRANSIENT} Safe Transaction Service failed {SAFE_TRIES} times ({last})")
+
+
 def from_safe(payer: str, token: str, recipient: str, lo: int, hi: int, agent: str):
     """Transfers the Safe Transaction Service saw. None if the payer is not a Safe."""
     found, offset = set(), 0
     for _ in range(5):
-        resp = _get(safe_url(payer, token, recipient, offset), agent, "Safe Transaction Service")
+        resp = _get_safe(safe_url(payer, token, recipient, offset), agent)
         if resp.status == 404:
             return None
-        if resp.status != 200:
-            raise gl.vm.UserError(f"{ERR_TRANSIENT} Safe Transaction Service answered HTTP {resp.status}")
         j = _json(resp, "Safe Transaction Service")
         rows = j.get("results") if isinstance(j, dict) else None
         if not isinstance(rows, list):
@@ -654,7 +712,7 @@ class ExecutionBond(gl.Contract):
         self.count = u256(bid + 1)
         return {"id": bid, "title": a["title"], "choice": a["choice_label"],
                 "transfer": f"{human(amount, a['decimals'])} {a['symbol']}", "payer_in_text": a["payer_in_text"],
-                "why": a["why"]}
+                "why": a["why"], "token_basis": a["token_basis"]}
 
     @gl.public.write
     def settle(self, bond_id: int) -> dict:

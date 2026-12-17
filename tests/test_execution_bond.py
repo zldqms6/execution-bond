@@ -207,14 +207,85 @@ def test_model_refuses_a_transfer_tied_to_the_losing_choice(direct_vm, direct_de
     assert c.get_count() == 0
 
 
-def test_model_refuses_a_balance_dressed_up_as_a_promise(direct_vm, direct_deploy, direct_alice):
-    """The Arbitrum proposal states what a wallet holds; every code check passes (quote, amount,
-    symbol, address in the text) and only the reading says it is not an obligation."""
+def test_balance_on_another_chain_is_refused_before_the_model(direct_vm, direct_deploy, direct_alice):
+    """The Arbitrum proposal states what a wallet holds. It writes several contract addresses
+    and none of them is Ethereum USDC, so code refuses the token before the model is asked."""
     c = direct_deploy(CONTRACT)
     no = says(False, "The sentence describes an existing balance, not a transfer to that address.")
-    with direct_vm.expect_revert('the proposal does not require this transfer if "For" wins'):
+    with direct_vm.expect_revert("the proposal writes contract addresses"):
         post(direct_vm, c, direct_alice, PARB, 1, USDC, BOND_SAFE, ARDC, 1_503_604_080_000,
              1753981200 + 30 * DAY, QARB, no)
+    assert c.get_count() == 0
+
+
+# ---------- which token the proposal means (fix after review, 2026-12-17) ----------
+
+FAKE_USDC = "0x1111111111111111111111111111111111111111"
+OTHER_TOKEN = "0x2222222222222222222222222222222222222222"
+
+
+def erc20(addr, symbol, decimals):
+    """eth_call answers for decimals() and symbol() of a look-alike token."""
+    sym = symbol.encode()
+    word = lambda n: n.to_bytes(32, "big").hex()
+    abi = "0x" + word(32) + word(len(sym)) + sym.hex().ljust(64, "0")
+    return {"dec:" + addr.lower(): "0x" + word(decimals), "sym:" + addr.lower(): abi}
+
+
+def test_look_alike_token_with_same_symbol_and_amount_is_refused(direct_vm, direct_deploy, direct_alice):
+    """The review's case: CIP-78 writes the USDC contract (0xa0b8...). A bond on another ERC-20
+    that also calls itself USDC, same 6 decimals, same quote and amount, must never arm, so no
+    transfer of it can ever mark a bond kept."""
+    c = direct_deploy(CONTRACT)
+    with direct_vm.expect_revert(f"the proposal writes contract addresses"):
+        post(direct_vm, c, direct_alice, P78, 1, FAKE_USDC, BOND_SAFE, SPRINTER_USDC, 500_000 * 10**6,
+             END78 + 30 * DAY, Q78_USDC, YES78, rpc=erc20(FAKE_USDC, "USDC", 6))
+    assert c.get_count() == 0 and c.bonds_for(P78) == []
+    with direct_vm.expect_revert("unknown bond"):
+        settle(direct_vm, c, direct_alice, 0)
+
+
+def test_look_alike_is_refused_when_the_proposal_names_only_the_symbol(direct_vm, direct_deploy, direct_alice):
+    """CIP-91 says "2,612,500 USDC" and writes no token address: only canonical USDC can be bonded."""
+    c = direct_deploy(CONTRACT)
+    with direct_vm.expect_revert("is not the canonical Ethereum USDC contract"):
+        post(direct_vm, c, direct_alice, P91, 1, FAKE_USDC, TREASURY, FOUNDATION, 2_612_500 * 10**6,
+             END91 + 81 * DAY, Q91, YES91, rpc=erc20(FAKE_USDC, "USDC", 6))
+    assert c.get_count() == 0
+
+
+def test_canonical_token_is_refused_when_the_proposal_names_a_different_contract(
+        direct_vm, direct_deploy, direct_alice):
+    """The reverse case: the proposal pins its token to a contract address, so even canonical
+    USDC can't stand in for it."""
+    c = direct_deploy(CONTRACT)
+    body = proposal_json(P91)["data"]["proposal"]["body"] + f"\n\nToken: USDC at {OTHER_TOKEN}."
+    with direct_vm.expect_revert("but not 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"):
+        post(direct_vm, c, direct_alice, P91, 1, USDC, TREASURY, FOUNDATION, 2_612_500 * 10**6,
+             END91 + 81 * DAY, Q91, YES91, web=with_proposal(P91, body=body))
+    assert c.get_count() == 0
+
+
+def test_token_basis_is_recorded_and_checked_by_validators(direct_vm, direct_deploy, direct_alice):
+    c = direct_deploy(CONTRACT)
+    r = post(direct_vm, c, direct_alice, P78, 1, USDC, BOND_SAFE, SPRINTER_USDC, 500_000 * 10**6,
+             END78 + 30 * DAY, Q78_USDC, YES78)
+    assert r["token_basis"] == "written" and direct_vm.run_validator() is True
+    r = post(direct_vm, c, direct_alice, P91, 1, USDC, TREASURY, FOUNDATION, 2_612_500 * 10**6,
+             END91 + 81 * DAY, Q91, YES91)
+    assert r["token_basis"] == "canonical" and direct_vm.run_validator() is True
+
+
+def test_validator_refuses_a_leader_that_armed_a_look_alike(direct_vm, direct_deploy, direct_alice):
+    """A validator does not take the leader's word on the token: it reruns the check, and on
+    CIP-78 with a look-alike token its own run refuses, so it votes no."""
+    c = direct_deploy(CONTRACT)
+    post(direct_vm, c, direct_alice, P78, 1, USDC, BOND_SAFE, SPRINTER_USDC, 500_000 * 10**6,
+         END78 + 30 * DAY, Q78_USDC, YES78)
+    serve(direct_vm, YES78, web=with_proposal(
+        P78, body=proposal_json(P78)["data"]["proposal"]["body"].replace(
+            "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", FAKE_USDC)))
+    assert direct_vm.run_validator() is False
 
 
 def test_model_quote_must_be_in_the_proposal(direct_vm, direct_deploy, direct_alice):
@@ -378,6 +449,18 @@ def test_validator_with_a_failing_indexer_does_not_vouch(direct_vm, direct_deplo
     safe = next(u for u in FX["web"] if "/transfers/" in u and "0x6BAD" in u)
     serve(direct_vm, web={safe: (502, b"bad gateway")})
     assert direct_vm.run_validator() is False
+
+
+def test_a_rate_limited_safe_service_is_transient_never_broken(direct_vm, direct_deploy, direct_alice, direct_bob):
+    """The Safe service answering 429 on every retry must refuse the settle as [TRANSIENT], not call
+    the 7-day bond broken or kept without it."""
+    c = direct_deploy(CONTRACT)
+    bid = post(direct_vm, c, direct_alice, P78, 1, USDC, BOND_SAFE, SPRINTER_USDC, 500_000 * 10**6,
+               END78 + 7 * DAY, Q78_USDC, YES78)["id"]
+    safe = next(u for u in FX["web"] if "/transfers/" in u and "0x6BAD" in u)
+    with direct_vm.expect_revert("Safe Transaction Service failed 6 times (HTTP 429)"):
+        settle(direct_vm, c, direct_bob, bid, web={safe: (429, b"rate limited")})
+    assert c.status(bid) == "armed"
 
 
 def test_unknown_bond(direct_vm, direct_deploy, direct_bob):
