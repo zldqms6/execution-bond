@@ -8,7 +8,8 @@
 //   cip91-usdc       CoW CIP-91 (passed 2026-11-11): the quarterly 2,612,500 USDC to the CoW
 //                    Foundation, deadline 2027-01-31. Settling now must be refused.
 //   refused-*        posts that must not arm: the losing choice, a balance written in an
-//                    Arbitrum proposal, and an amount the quote does not state.
+//                    Arbitrum proposal, the recipient's address given as the token, and an
+//                    amount the quote does not state.
 // Poster and beneficiary are demo keys. Results go to demo_result.json; "resume" continues.
 import { createClient, createAccount, generatePrivateKey } from "genlayer-js";
 import { studionet } from "genlayer-js/chains";
@@ -119,6 +120,7 @@ const PLAN = [
   { label: "cip91-usdc", args: [P91, 1, USDC, TREASURY, FOUNDATION, 2_612_500n * 10n ** 6n, END91 + 81 * DAY, Q91], settle: true },
   { label: "refused-against", args: [P78, 2, USDC, BOND_SAFE, SPRINTER_USDC, 500_000n * 10n ** 6n, END78 + 30 * DAY, Q78_USDC] },
   { label: "refused-arb-balance", args: [PARB, 1, USDC, BOND_SAFE, ARDC, 1_503_604_080_000n, ENDARB + 30 * DAY, QARB] },
+  { label: "refused-recipient-as-token", args: [P91, 1, FOUNDATION, TREASURY, FOUNDATION, 2_612_500n * 10n ** 6n, END91 + 81 * DAY, Q91] },
   { label: "refused-amount", args: [P78, 1, USDC, BOND_SAFE, SPRINTER_USDC, 50_000n * 10n ** 6n, END78 + 30 * DAY, Q78_USDC] },
 ];
 

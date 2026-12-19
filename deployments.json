@@ -3,7 +3,7 @@
   "deployments": [
     {
       "name": "ExecutionBond",
-      "address": "0x255D67deAe04d03Eac3ce487e0Cef559FBAd6EaB",
+      "address": "0x1aBC25Bdd05c1327057b1eD8CFe4dade19421625",
       "source": "contracts/execution_bond.py"
     }
   ]

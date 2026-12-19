@@ -15,7 +15,9 @@ vouches for them) put money behind the vote.
            of this token, and that the recipient's address is written in the proposal.
            Code also checks that the token is the one the proposal means: if the
            proposal writes any contract address other than the payer and the recipient,
-           the bonded token's address must be one of the addresses it writes; if it writes
+           the bonded token's address must be one of those other addresses (the payer's
+           and recipient's addresses are never token candidates, even if they are
+           themselves ERC-20 contracts); if it writes
            none, the token must be the canonical Ethereum contract for its symbol (a fixed
            list). A look-alike ERC-20 with the same symbol is refused before the bond arms.
            A model answers the one question code can't: if this choice wins, does the
@@ -167,10 +169,12 @@ def names_amount(quote: str, amount: int, decimals: int) -> bool:
 def token_basis(text: str, token: str, symbol: str, payer: str, recipient: str) -> str:
     """Which ERC-20 the proposal means. Pure code over the proposal text, so every validator
     decides it for itself. Returns "written" or "canonical", or refuses."""
-    written = {a.lower() for a in ADDR_IN_TEXT.findall(text)}
-    if token in written:
+    # Addresses the bond names as payer or recipient are never token candidates, even if
+    # they are ERC-20 contracts themselves: only the other addresses the proposal writes are.
+    candidates = {a.lower() for a in ADDR_IN_TEXT.findall(text)} - {payer, recipient}
+    if token in candidates:
         return "written"
-    others = sorted(written - {payer, recipient})
+    others = sorted(candidates)
     if others:
         raise gl.vm.UserError(f"{ERR_EXPECTED} the proposal writes contract addresses ({', '.join(others[:3])}"
                               f"{', ...' if len(others) > 3 else ''}) but not {token}; bond the token the proposal names")
@@ -686,6 +690,8 @@ class ExecutionBond(gl.Contract):
         ben = _addr(beneficiary, "beneficiary")
         if pay == rec:
             raise gl.vm.UserError(f"{ERR_EXPECTED} payer and recipient are the same address")
+        if tok in (pay, rec):
+            raise gl.vm.UserError(f"{ERR_EXPECTED} the token can't be the payer's or the recipient's address")
         if not (0 < amount < 2 ** 256) or not (0 < deadline < 2 ** 40):
             raise gl.vm.UserError(f"{ERR_EXPECTED} amount (token base units) and deadline (unix time) must be positive")
         q = quote.strip()

@@ -266,6 +266,44 @@ def test_canonical_token_is_refused_when_the_proposal_names_a_different_contract
     assert c.get_count() == 0
 
 
+def test_recipient_that_is_a_same_symbol_erc20_is_never_the_token(direct_vm, direct_deploy, direct_alice):
+    """The second review's case: CIP-91 names USDC only by symbol and writes the recipient's
+    address. If the recipient is itself an ERC-20 calling itself USDC with 6 decimals, bonding
+    it as the token must not arm: its own Transfer logs could otherwise return the bond with no
+    canonical USDC paid. The same holds for the payer, and on CIP-78, which writes the token."""
+    c = direct_deploy(CONTRACT)
+    with direct_vm.expect_revert("the token can't be the payer's or the recipient's address"):
+        post(direct_vm, c, direct_alice, P91, 1, FOUNDATION, TREASURY, FOUNDATION, 2_612_500 * 10**6,
+             END91 + 81 * DAY, Q91, YES91, rpc=erc20(FOUNDATION, "USDC", 6))
+    with direct_vm.expect_revert("the token can't be the payer's or the recipient's address"):
+        post(direct_vm, c, direct_alice, P91, 1, TREASURY, TREASURY, FOUNDATION, 2_612_500 * 10**6,
+             END91 + 81 * DAY, Q91, YES91, rpc=erc20(TREASURY, "USDC", 6))
+    with direct_vm.expect_revert("the token can't be the payer's or the recipient's address"):
+        post(direct_vm, c, direct_alice, P78, 1, SPRINTER_USDC, BOND_SAFE, SPRINTER_USDC, 500_000 * 10**6,
+             END78 + 30 * DAY, Q78_USDC, YES78, rpc=erc20(SPRINTER_USDC, "USDC", 6))
+    assert c.get_count() == 0
+
+
+def test_payer_and_recipient_do_not_count_as_written_token_addresses(direct_vm, direct_deploy, direct_alice):
+    """CIP-91 writes only payer-side and recipient addresses, so no token address is written and
+    canonical USDC is the only token. Excluding those two addresses must not turn the canonical
+    fallback off."""
+    c = direct_deploy(CONTRACT)
+    r = post(direct_vm, c, direct_alice, P91, 1, USDC, TREASURY, FOUNDATION, 2_612_500 * 10**6,
+             END91 + 81 * DAY, Q91, YES91)
+    assert r["token_basis"] == "canonical" and direct_vm.run_validator() is True
+
+
+def test_a_token_address_written_in_the_proposal_can_be_bonded(direct_vm, direct_deploy, direct_alice):
+    """When the proposal writes the token's contract address itself, that address is the token,
+    even if it is not the canonical one for its symbol."""
+    c = direct_deploy(CONTRACT)
+    body = proposal_json(P91)["data"]["proposal"]["body"] + f"\n\nToken: USDC at {OTHER_TOKEN}."
+    r = post(direct_vm, c, direct_alice, P91, 1, OTHER_TOKEN, TREASURY, FOUNDATION, 2_612_500 * 10**6,
+             END91 + 81 * DAY, Q91, YES91, web=with_proposal(P91, body=body), rpc=erc20(OTHER_TOKEN, "USDC", 6))
+    assert r["token_basis"] == "written" and c.get_count() == 1
+
+
 def test_token_basis_is_recorded_and_checked_by_validators(direct_vm, direct_deploy, direct_alice):
     c = direct_deploy(CONTRACT)
     r = post(direct_vm, c, direct_alice, P78, 1, USDC, BOND_SAFE, SPRINTER_USDC, 500_000 * 10**6,
